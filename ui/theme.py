@@ -80,6 +80,11 @@ html, body, [data-testid="stAppViewContainer"] {
   background: rgba(255, 255, 255, 0.92);
 }
 
+[data-testid="stAppDeployButton"],
+.stAppDeployButton {
+  display: none !important;
+}
+
 /* Боковая панель */
 [data-testid="stSidebar"] {
   background-color: var(--surface-sidebar);

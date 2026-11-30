@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agent.schemas import ChartType, PriorAnswerContext, Scenario
 from data_layer.registry import AllowedSchema
@@ -38,6 +38,11 @@ class IntentDecision(BaseModel):
     refusal_message: str | None = None
     refusal_alternative: str | None = None
 
+    @field_validator("clarification_options", mode="before")
+    @classmethod
+    def _none_to_empty_list(cls, v: Any) -> Any:
+        return [] if v is None else v
+
 
 class FormulaPlan(BaseModel):
     model_config = ConfigDict(frozen=True, extra="ignore")
@@ -62,6 +67,21 @@ class QueryPlan(BaseModel):
     x_column: str | None = None
     y_columns: list[str] = Field(default_factory=list)
     formulas: list[FormulaPlan] = Field(default_factory=list)
+
+    @field_validator("y_columns", "formulas", mode="before")
+    @classmethod
+    def _none_list(cls, v: Any) -> Any:
+        return [] if v is None else v
+
+    @field_validator("filters_label", mode="before")
+    @classmethod
+    def _none_filters(cls, v: Any) -> Any:
+        return "без фильтров" if not v else v
+
+    @field_validator("units_label", mode="before")
+    @classmethod
+    def _none_units(cls, v: Any) -> Any:
+        return "ед." if not v else v
 
 
 def format_schema_context(schema: AllowedSchema) -> str:

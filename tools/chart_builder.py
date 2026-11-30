@@ -25,6 +25,25 @@ def build_chart(request: ChartRequest) -> ChartBuildResult:
         return ChartBuildResult(ok=False, error="NO_NUMERIC_COLUMN")
 
     x_col = _pick_x_column(request.columns, numeric_cols)
+    if request.scenario == "structure" and len(numeric_cols) > 1:
+        # Для структуры выбираем одну основную метрику, чтобы не смешивать разные масштабы
+        primary = next(
+            (c for c in numeric_cols if any(k in c.name.lower() for k in ("amount", "sum", "debt", "volume", "balance", "rub"))),
+            numeric_cols[0],
+        )
+        numeric_cols = [primary]
+    elif len(numeric_cols) > 1:
+        # Для динамики/сравнения не смешиваем на одной оси Y метрики разных единиц (например, руб. и %/шт.)
+        primary = next(
+            (c for c in numeric_cols if any(k in c.name.lower() for k in ("amount", "sum", "debt", "volume", "balance", "rub"))),
+            numeric_cols[0],
+        )
+        if primary.unit:
+            same_unit = [c for c in numeric_cols if c.unit == primary.unit]
+            if same_unit:
+                numeric_cols = same_unit
+        else:
+            numeric_cols = [primary]
     y_fields = [col.name for col in numeric_cols]
     decimals = numeric_cols[0].decimals
 
@@ -47,7 +66,10 @@ def build_chart(request: ChartRequest) -> ChartBuildResult:
 
     notes: list[str] = []
     if request.preferred_type == "pie" and chart_type == "bar":
-        notes.append("слишком много категорий для круговой диаграммы — переключено на столбчатую")
+        if n_categories > MAX_PIE_CATEGORIES:
+            notes.append("слишком много категорий для круговой диаграммы — переключено на столбчатую")
+        elif len(y_fields) > 1:
+            notes.append("несколько показателей — переключено на столбчатую диаграмму")
 
     spec = ChartSpec(
         chart_type=chart_type,

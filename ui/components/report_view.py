@@ -54,11 +54,12 @@ def render_analytics_result(result: AnalyticsResult) -> None:
         ("Единицы измерения", result.chart.units_label, "cobalt"),
     ]
     if metric_cols and result.table.rows:
-        last_row = result.table.rows[-1]
-        first_metric = metric_cols[0]
-        m_idx = result.table.columns.index(first_metric)
-        val_display = _format_cell_display(last_row[m_idx], first_metric.decimals, first_metric.unit)
-        label = f"{first_metric.name} ({result.table.rows[-1][0]})"
+        y_first = result.chart.y_fields[0] if result.chart.y_fields else None
+        target_metric = next((c for c in metric_cols if c.name == y_first), metric_cols[0])
+        m_idx = result.table.columns.index(target_metric)
+        target_row = result.table.rows[0] if result.chart.chart_type == "pie" else result.table.rows[-1]
+        val_display = _format_cell_display(target_row[m_idx], target_metric.decimals, target_metric.unit)
+        label = f"{target_metric.name} ({target_row[0]})"
         kpi_items[0] = (label, val_display, "")
 
     render_kpi_strip(kpi_items)  # type: ignore[arg-type]

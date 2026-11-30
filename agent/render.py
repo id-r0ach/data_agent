@@ -35,8 +35,14 @@ def render_result_table(
     for col_idx, col_name in enumerate(exec_result.columns):
         kind = _infer_column_kind(col_idx, col_name, exec_result.rows, col_roles)
         unit = col_units.get(col_name.lower())
-        if unit is None and kind == "metric" and units_label:
-            unit = units_label
+        if unit is None and kind == "metric":
+            lower_name = col_name.lower()
+            if lower_name.endswith(("_cnt", "_count")) or lower_name in ("cnt", "count"):
+                unit = "шт."
+            elif lower_name.endswith(("_pct", "_share", "_rate")) or "pct" in lower_name or "rate" in lower_name:
+                unit = "%"
+            elif units_label and any(k in lower_name for k in ("amount", "sum", "debt", "volume", "balance", "rub")):
+                unit = units_label
         decimals = 0 if _all_ints(col_idx, exec_result.rows) else 2
         result_columns.append(
             ResultColumn(
