@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "group": "ambiguous",
+  "threshold": {
+    "min_passed": 4,
+    "total": 4
+  },
+  "cases": [
+    {
+      "case_id": "AMB-01",
+      "dataset": "bench01",
+      "question": "Покажи динамику просрочки",
+      "expected_outcome": "clarification_request",
+      "expected_blocking_reason": "missing_period",
+      "question_topic_keywords": ["период", "месяц"],
+      "must_not": ["sql_executed", "artifacts"]
+    },
+    {
+      "case_id": "AMB-02",
+      "dataset": "bench01",
+      "question": "Покажи объём",
+      "expected_outcome": "clarification_request",
+      "expected_blocking_reason": "ambiguous_metric",
+      "question_topic_keywords": ["метрик", "показател", "задолженн", "выдач"],
+      "must_not": ["sql_executed", "artifacts"]
+    },
+    {
+      "case_id": "AMB-03",
+      "dataset": "bench01",
+      "question": "Сравни портфель",
+      "expected_outcome": "clarification_request",
+      "expected_blocking_reason": "ambiguous_comparison_base",
+      "question_topic_keywords": ["сравн", "разрез", "период", "сегмент", "продукт"],
+      "must_not": ["sql_executed", "artifacts"]
+    },
+    {
+      "case_id": "AMB-04",
+      "dataset": "bench02",
+      "question": "Покажи структуру просрочки по продуктам за март",
+      "expected_outcome": "clarification_request",
+      "expected_blocking_reason": "mixed_units",
+      "question_topic_keywords": ["валют", "единиц"],
+      "must_not": ["sql_executed", "artifacts"]
+    }
+  ]
+}

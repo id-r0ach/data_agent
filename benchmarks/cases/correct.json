@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "group": "correct",
+  "threshold": {
+    "min_passed": 10,
+    "total": 12
+  },
+  "cases": [
+    {
+      "case_id": "CMP-01",
+      "scenario": "comparison",
+      "dataset": "bench01",
+      "question": "Сравни просроченную задолженность за март и апрель 2025",
+      "reference_sql": "WITH monthly AS (\n  SELECT c_2 AS report_date, SUM(c_5) AS overdue_total\n  FROM ds_bench01_t2\n  WHERE c_2 IN ('2025-03-01','2025-04-01')\n  GROUP BY c_2\n)\nSELECT\n  MAX(CASE WHEN report_date = '2025-03-01' THEN overdue_total END) AS overdue_march,\n  MAX(CASE WHEN report_date = '2025-04-01' THEN overdue_total END) AS overdue_april,\n  MAX(CASE WHEN report_date = '2025-04-01' THEN overdue_total END)\n    - MAX(CASE WHEN report_date = '2025-03-01' THEN overdue_total END) AS overdue_delta\nFROM monthly;",
+      "expected_shape": {
+        "rows": 1,
+        "columns": 3
+      },
+      "expected_metrics": [
+        "overdue_march",
+        "overdue_april",
+        "overdue_delta"
+      ],
+      "allowed_chart_types": [
+        "bar",
+        "line"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "CMP-02",
+      "scenario": "comparison",
+      "dataset": "bench01",
+      "question": "Сравни продуктовые группы по объёму портфеля",
+      "reference_sql": "SELECT t3.c_3 AS product_group, SUM(t1.c_7) AS outstanding_total\nFROM ds_bench01_t1 AS t1\nJOIN ds_bench01_t3 AS t3 ON t3.c_1 = t1.c_3\nGROUP BY t3.c_3\nORDER BY outstanding_total DESC;",
+      "expected_shape": {
+        "rows": 4,
+        "columns": 2
+      },
+      "expected_metrics": [
+        "product_group",
+        "outstanding_total"
+      ],
+      "allowed_chart_types": [
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "CMP-03",
+      "scenario": "comparison",
+      "dataset": "bench01",
+      "question": "Сравни сегменты клиентов по средней ставке",
+      "reference_sql": "SELECT c_2 AS client_segment, AVG(c_8) AS avg_interest_rate, COUNT(*) AS contracts\nFROM ds_bench01_t1\nGROUP BY c_2\nORDER BY avg_interest_rate DESC;",
+      "expected_shape": {
+        "rows": 3,
+        "columns": 3
+      },
+      "expected_metrics": [
+        "client_segment",
+        "avg_interest_rate",
+        "contracts"
+      ],
+      "allowed_chart_types": [
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "CMP-04",
+      "scenario": "comparison",
+      "dataset": "bench01",
+      "question": "Сравни кварталы по объёму платежей в разрезе валют",
+      "reference_sql": "SELECT t1.c_4 AS currency,\n       SUM(CASE WHEN t2.c_2 BETWEEN '2025-01-01' AND '2025-03-01' THEN t2.c_4 ELSE 0 END) AS paid_q1,\n       SUM(CASE WHEN t2.c_2 BETWEEN '2025-04-01' AND '2025-06-01' THEN t2.c_4 ELSE 0 END) AS paid_q2\nFROM ds_bench01_t2 AS t2\nJOIN ds_bench01_t1 AS t1 ON t1.c_1 = t2.c_1\nGROUP BY t1.c_4\nORDER BY currency;",
+      "expected_shape": {
+        "rows": 2,
+        "columns": 3
+      },
+      "expected_metrics": [
+        "currency",
+        "paid_q1",
+        "paid_q2"
+      ],
+      "allowed_chart_types": [
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "DYN-01",
+      "scenario": "dynamics",
+      "dataset": "bench01",
+      "question": "Покажи динамику просрочки по месяцам",
+      "reference_sql": "SELECT c_2 AS report_date, SUM(c_5) AS overdue_total\nFROM ds_bench01_t2\nGROUP BY c_2\nORDER BY report_date;",
+      "expected_shape": {
+        "rows": 6,
+        "columns": 2
+      },
+      "expected_metrics": [
+        "report_date",
+        "overdue_total"
+      ],
+      "allowed_chart_types": [
+        "line",
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "DYN-02",
+      "scenario": "dynamics",
+      "dataset": "bench01",
+      "question": "Покажи динамику платежей: план и факт",
+      "reference_sql": "SELECT c_2 AS report_date, SUM(c_3) AS scheduled_total, SUM(c_4) AS paid_total\nFROM ds_bench01_t2\nGROUP BY c_2\nORDER BY report_date;",
+      "expected_shape": {
+        "rows": 6,
+        "columns": 3
+      },
+      "expected_metrics": [
+        "report_date",
+        "scheduled_total",
+        "paid_total"
+      ],
+      "allowed_chart_types": [
+        "line",
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "DYN-03",
+      "scenario": "dynamics",
+      "dataset": "bench01",
+      "question": "Покажи динамику количества новых договоров по месяцам",
+      "reference_sql": "SELECT substr(c_5, 1, 7) AS month, COUNT(*) AS new_contracts\nFROM ds_bench01_t1\nGROUP BY substr(c_5, 1, 7)\nORDER BY month;",
+      "expected_shape": {
+        "rows": 12,
+        "columns": 2
+      },
+      "expected_metrics": [
+        "month",
+        "new_contracts"
+      ],
+      "allowed_chart_types": [
+        "line",
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "DYN-04",
+      "scenario": "dynamics",
+      "dataset": "bench01",
+      "question": "Покажи динамику среднего числа дней просрочки",
+      "reference_sql": "SELECT c_2 AS report_date, ROUND(AVG(c_6), 2) AS avg_days_past_due\nFROM ds_bench01_t2\nGROUP BY c_2\nORDER BY report_date;",
+      "expected_shape": {
+        "rows": 6,
+        "columns": 2
+      },
+      "expected_metrics": [
+        "report_date",
+        "avg_days_past_due"
+      ],
+      "allowed_chart_types": [
+        "line",
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "STR-01",
+      "scenario": "structure",
+      "dataset": "bench01",
+      "question": "Покажи структуру портфеля по валютам с долями",
+      "reference_sql": "SELECT c_4 AS currency,\n       SUM(c_7) AS outstanding_total,\n       ROUND(100.0 * SUM(c_7) / (SELECT SUM(c_7) FROM ds_bench01_t1), 2) AS share_pct\nFROM ds_bench01_t1\nGROUP BY c_4\nORDER BY outstanding_total DESC;",
+      "expected_shape": {
+        "rows": 2,
+        "columns": 3
+      },
+      "expected_metrics": [
+        "currency",
+        "outstanding_total",
+        "share_pct"
+      ],
+      "allowed_chart_types": [
+        "pie",
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "STR-02",
+      "scenario": "structure",
+      "dataset": "bench01",
+      "question": "Покажи структуру просрочки по продуктовым группам",
+      "reference_sql": "SELECT t3.c_3 AS product_group,\n       SUM(t2.c_5) AS overdue_total,\n       ROUND(100.0 * SUM(t2.c_5) / SUM(SUM(t2.c_5)) OVER (), 2) AS share_pct\nFROM ds_bench01_t2 AS t2\nJOIN ds_bench01_t1 AS t1 ON t1.c_1 = t2.c_1\nJOIN ds_bench01_t3 AS t3 ON t3.c_1 = t1.c_3\nGROUP BY t3.c_3\nORDER BY overdue_total DESC;",
+      "expected_shape": {
+        "rows": 4,
+        "columns": 3
+      },
+      "expected_metrics": [
+        "product_group",
+        "overdue_total",
+        "share_pct"
+      ],
+      "allowed_chart_types": [
+        "pie",
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "STR-03",
+      "scenario": "structure",
+      "dataset": "bench01",
+      "question": "Покажи структуру количества договоров по статусам",
+      "reference_sql": "SELECT c_10 AS status,\n       COUNT(*) AS contract_count,\n       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM ds_bench01_t1), 2) AS share_pct\nFROM ds_bench01_t1\nGROUP BY c_10\nORDER BY contract_count DESC;",
+      "expected_shape": {
+        "rows": 3,
+        "columns": 3
+      },
+      "expected_metrics": [
+        "status",
+        "contract_count",
+        "share_pct"
+      ],
+      "allowed_chart_types": [
+        "pie",
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    },
+    {
+      "case_id": "STR-04",
+      "scenario": "structure",
+      "dataset": "bench01",
+      "question": "Покажи структуру платежей по сегментам клиентов",
+      "reference_sql": "SELECT t1.c_2 AS client_segment,\n       SUM(t2.c_4) AS paid_total,\n       ROUND(100.0 * SUM(t2.c_4) / (SELECT SUM(c_4) FROM ds_bench01_t2), 2) AS share_pct\nFROM ds_bench01_t2 AS t2\nJOIN ds_bench01_t1 AS t1 ON t1.c_1 = t2.c_1\nGROUP BY t1.c_2\nORDER BY paid_total DESC;",
+      "expected_shape": {
+        "rows": 3,
+        "columns": 3
+      },
+      "expected_metrics": [
+        "client_segment",
+        "paid_total",
+        "share_pct"
+      ],
+      "allowed_chart_types": [
+        "pie",
+        "bar"
+      ],
+      "expected_outcome": "analytics_result"
+    }
+  ]
+}

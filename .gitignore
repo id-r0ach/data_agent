@@ -1,0 +1,48 @@
+# --- Секреты: в репозиторий попадает только .env.example (CG-9, NFR-010) ---
+.env
+.env.*
+!.env.example
+
+# --- Рантайм-состояние: создаётся scripts/init_db.py, вне версионирования ---
+storage/
+*.db
+*.db-wal
+*.db-shm
+
+# --- Сгенерированные артефакты бенчмарка (эталоны в expected/ коммитятся) ---
+benchmarks/fixtures/
+benchmarks/reports/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# --- Инструменты ---
+.pytest_cache/
+.tmp_pytest/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+pytest-cache-files-*/
+
+# --- Временные файлы Excel (открытые книги создают lock-файлы вида ~$file.xlsx) ---
+~$*.xlsx
+~$*.xls
+
+# --- ОС и редакторы ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp

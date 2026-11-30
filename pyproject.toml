@@ -1,0 +1,63 @@
+[project]
+name = "data-agent"
+version = "0.1.0"
+description = "Дата-агент для ad-hoc аналитики по банковским данным (учебный прототип TRL 4)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "storage", "benchmarks/fixtures", "benchmarks/reports"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    "E501",   # длина строк контролируется line-length в форматтере, не в линтере
+    "RUF001", # неоднозначные unicode-символы: в проекте намеренно используются «» — ≤ →
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "N802",   # имена тестовых методов по конвенции pytest
+    "N803",   # имена аргументов фикстур
+    "N818",   # вспомогательные исключения в тестах не являются частью API
+    "SIM117", # вложенные with с DatasetReader и pytest.raises читаются лучше объединённых
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+show_error_codes = true
+pretty = true
+exclude = ["^\\.venv/", "^storage/", "^benchmarks/fixtures/", "^benchmarks/reports/"]
+
+# Строгий режим применяется к слоям ядра (принцип VI конституции).
+[[tool.mypy.overrides]]
+module = ["data_layer.*", "tools.*", "agent.*", "llm.*", "scripts.*"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+
+# Сторонние библиотеки без стабов: не требуем типизации от их API.
+[[tool.mypy.overrides]]
+module = ["fpdf.*", "kaleido.*", "openpyxl.*", "plotly.*", "sqlglot.*", "streamlit.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "contract: контрактные тесты схем и инвариантов",
+    "integration: тесты, требующие хранилища или фикстур",
+    "slow: длительные тесты (бенчмарк)",
+    "requires_llm: требует настроенного LLM_API_KEY",
+]
+filterwarnings = ["error::DeprecationWarning:data_layer.*", "error::DeprecationWarning:tools.*"]
